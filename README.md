@@ -1,6 +1,7 @@
 PlainWard — Clinical Discharge Safety & Health Literacy Engine
 
-🔗 **Live Interactive Prototype:** https://github.io
+🔗 https://plainward-uk.github.io/plainward/
+
 
 Clinical Governance Notice: This educational portfolio prototype is inspired by the principles of risk mitigation in NHS clinical safety (DCB0129). Built for demonstration and health literacy education only — not a medical device and not for clinical use.
 
