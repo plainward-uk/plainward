@@ -583,7 +583,253 @@ footer .fine{grid-column:1/-1;border-top:1px solid rgba(127,227,196,.12);padding
   [data-speak]{cursor:default}
   .speaking{background:none!important;box-shadow:none!important}
 }
-header, header > div, nav { flex-wrap: wrap !important; gap: 10px 14px !important; } header a, header button { white-space: nowrap !important; } #mainnav {   display: flex !important;   flex-wrap: wrap !important;   overflow: visible !important;   width: auto !important;   max-width: 100% !important;   gap: 8px !important; } #mainnav a {   white-space: nowrap !important;   flex-shrink: 0 !important; } #mainnav + *, #mainnav ~ * {   flex-shrink: 0 !important; } </style>
+header, header > div, nav { flex-wrap: wrap !important; gap: 10px 14px !important; } header a, header button { white-space: nowrap !important; } #mainnav {   display: flex !important;   flex-wrap: wrap !important;   overflow: visible !important;   width: auto !important;   max-width: 100% !important;   gap: 8px !important; } #mainnav a {   white-space: nowrap !important;   flex-shrink: 0 !important; } #mainnav + *, #mainnav ~ * {   flex-shrink: 0 !important; } 
+/* ═══════════════════════════════════════════════════════════════════
+   PlainWard Responsive Rescue Patch v1.0 — additive only.
+   Nothing above this line is altered. Desktop (>1024px) layout,
+   clinical letters, and translation/telemetry JS are untouched.
+   :not(#pw-ignore) is a specificity boost so these overrides beat
+   class-level !important and inline styles without editing them.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── 0. New components (all sizes): drawer toggle + table scroll wrappers ── */
+.pw-drawer-toggle{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  min-height:38px; padding:8px 14px; margin:0;
+  font:inherit; font-size:.85rem; font-weight:600; line-height:1;
+  color:inherit; cursor:pointer; white-space:nowrap;
+  border-radius:999px; border:1px solid rgba(127,127,127,.45);
+  border-color:color-mix(in srgb, currentColor 38%, transparent);
+  background:rgba(127,127,127,.12);
+  background:color-mix(in srgb, currentColor 12%, transparent);
+  flex:0 0 auto; transition:background .15s ease, transform .1s ease;
+}
+.pw-drawer-toggle:hover{ background:color-mix(in srgb, currentColor 22%, transparent); }
+.pw-drawer-toggle:active{ transform:scale(.97); }
+.pw-drawer-toggle:focus-visible{ outline:2px solid currentColor; outline-offset:2px; }
+
+.pw-tablewrap{
+  overflow-x:auto; -webkit-overflow-scrolling:touch;
+  max-width:100%; min-width:0; overscroll-behavior-x:contain;
+  border-radius:10px;
+  scrollbar-width:thin; scrollbar-color:#0d9488 rgba(127,127,127,.14);
+}
+.pw-tablewrap::-webkit-scrollbar{ height:8px; }
+.pw-tablewrap::-webkit-scrollbar-track{ background:rgba(127,127,127,.12); border-radius:99px; }
+.pw-tablewrap::-webkit-scrollbar-thumb{ background:#0d9488; border-radius:99px; }
+.pw-tablewrap::-webkit-scrollbar-thumb:hover{ background:#14b8a6; }
+
+/* ── 1. Audio & Text drawer — collapsed by DEFAULT on ALL screen sizes ── */
+html body #a11ybar:not(#pw-ignore){
+  display:flex !important; flex-wrap:wrap !important; align-items:center;
+  gap:6px 8px; min-width:0; max-width:100%;
+}
+#a11ybar:not(.open) > *:not(.pw-drawer-toggle):not(.pw-keep){ display:none !important; }
+#a11ybar > *{ min-width:0; max-width:100%; }
+html body #a11ybar select:not(#pw-ignore){
+  max-width:100% !important; min-width:0; flex:1 1 180px;
+  text-overflow:ellipsis; overflow:hidden; white-space:nowrap;
+}
+
+/* Anchor jumps land just below the fixed header (all sizes) */
+#translator, #telemetry, #plan, #teachback,
+html body :is(section,[role="region"])[id]{
+  scroll-margin-top:calc(var(--headH, 0px) + 14px);
+}
+
+/* ── 2. Phones + short landscape: header stops eating the viewport ── */
+@media (max-width: 640px), (max-height: 500px){
+  html body #siteHead:not(#pw-ignore){
+    position:relative !important;
+    top:auto !important; left:auto !important; right:auto !important;
+    width:auto !important; max-width:100% !important; height:auto !important;
+  }
+  body{ padding-top:0 !important; }
+}
+
+/* ── 3. ≤900px — hide scope chip, wrap header, un-split Step 1 & Step 3 ── */
+@media (max-width: 900px){
+  .scope{ display:none !important; }
+  html body #topbar:not(#pw-ignore){ display:flex !important; flex-wrap:wrap !important; align-items:center; gap:6px 10px; }
+  html body #mainnav:not(#pw-ignore){ flex-wrap:wrap !important; max-width:100%; gap:6px; }
+  html body #mainnav :is(a,button):not(#pw-ignore){ white-space:normal !important; min-width:0; word-break:break-word; }
+
+  /* Step 1 split panes + Step 3 triage/checklist columns → single column */
+  html body :is(#translator,#plan) *:not(#pw-ignore):not([class*="chip"]):not([class*="preset"]):not([class*="sample"]){
+    grid-template-columns:1fr !important;
+    grid-template-areas:none !important;
+    grid-auto-columns:minmax(0,1fr) !important;
+    grid-column:auto !important; grid-row:auto !important;
+  }
+  html body :is(#translator,#plan) *:not(table):not(#pw-ignore){ min-width:0 !important; max-width:100% !important; }
+  html body #topbar *:not(#pw-ignore){ min-width:0; max-width:100%; }
+}
+
+/* ── 4. ≤640px — EXHAUSTIVE anti-squish sweep (every section) ── */
+@media (max-width: 640px){
+  html{ overflow-x:hidden; }
+  body{ overflow-x:clip; overflow-wrap:anywhere; }
+
+  /* Every flex row wraps; every fixed width is capped; nothing squishes */
+  html body *:not(#pw-ignore){ flex-wrap:wrap !important; flex-shrink:1 !important; }
+  html body *:not(table):not(#pw-ignore){ min-width:0 !important; max-width:100% !important; }
+  html body :is(img,video,canvas,iframe,svg):not(#pw-ignore){ max-width:100% !important; }
+  html body :is(img,video):not(#pw-ignore){ height:auto; }
+
+  /* EVERY multi-column grid (class or inline) → 1 column.
+     Header internals + #mainnav are exempt (handled explicitly below). */
+  html body *:not(#pw-ignore):not(#mainnav):not(#mainnav *):not(#siteHead):not(#siteHead *){
+    grid-template-columns:1fr !important;
+    grid-template-areas:none !important;
+    grid-auto-columns:minmax(0,1fr) !important;
+    grid-column:auto !important; grid-row:auto !important;
+  }
+
+  /* Every nowrap pill / badge / chip / tag / status / button wraps */
+  html body :is(button,a,[role="button"],label,summary,th,td,
+    [class*="pill"],[class*="badge"],[class*="chip"],[class*="tag"],
+    [class*="status"],[class*="btn"],[class*="label"],[class*="nav"] a):not(#pw-ignore){
+    white-space:normal !important; word-break:break-word; overflow-wrap:anywhere;
+  }
+  /* Letter panes + hazard-log code keep line breaks but never scroll sideways */
+  html body :is(pre,textarea,code,kbd,samp,[contenteditable],[class*="letter"]):not(#pw-ignore){
+    white-space:pre-wrap !important; overflow-wrap:anywhere; max-width:100% !important;
+  }
+  html body textarea:not(#pw-ignore){ width:100% !important; }
+
+  /* Topbar ultra-compact + brand stacks cleanly */
+  html body #topbar:not(#pw-ignore){ display:flex !important; flex-wrap:wrap !important; align-items:center; gap:6px 10px; padding:8px 12px !important; }
+  html body .brand:not(#pw-ignore){ display:flex !important; flex-direction:column !important; align-items:flex-start !important; gap:2px; min-width:0; }
+  html body #a11ybar:not(#pw-ignore){ padding:6px 12px 10px !important; }
+
+  /* Main nav: full-width 2×2 grid — all 4 steps, zero cutoff */
+  html body #mainnav:not(#pw-ignore){
+    display:grid !important;
+    grid-template-columns:repeat(2, minmax(0,1fr)) !important;
+    gap:6px !important; width:100%;
+  }
+  html body #mainnav a:not(#pw-ignore){
+    min-height:44px; display:flex; align-items:center; justify-content:center;
+    text-align:center; padding:8px; font-size:.85rem; line-height:1.2;
+    min-width:0; white-space:normal !important; word-break:break-word;
+  }
+
+  /* Tables: readable columns inside momentum-scroll wrappers (JS wraps them) */
+  .pw-tablewrap > table, html body table:not(#pw-ignore){ min-width:520px !important; max-width:none !important; }
+  table:not(.pw-wrapped){ display:block; overflow-x:auto; -webkit-overflow-scrolling:touch; } /* no-JS fallback */
+  html body :is(th,td):not(#pw-ignore){ overflow-wrap:anywhere; }
+
+  /* X-ray tooltips: clamp to viewport as a fixed bottom card */
+  html body :is([role="tooltip"],[class*="tooltip"],[class~="tip"],[class*="-tip"],[class*="tip-"],[class*="xray"] [class*="pop"],[class*="xray"] [class*="bubble"]):not(#pw-ignore),
+  html body :is([data-tip],[data-xray])::after{
+    position:fixed !important;
+    left:12px !important; right:12px !important;
+    top:auto !important; bottom:12px !important;
+    width:auto !important; max-width:calc(100vw - 24px) !important;
+    transform:none !important; z-index:99999 !important; pointer-events:none;
+  }
+
+  /* Tap targets ≥44px; iOS zoom-on-focus prevented */
+  html body :is(button,[role="button"],summary):not(#pw-ignore),
+  .pw-drawer-toggle{ min-height:44px !important; }
+  html body button:not(#pw-ignore){ display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+  html body :is(input,select,textarea):not(#pw-ignore){ font-size:16px !important; }
+  html body :is(input[type="checkbox"],input[type="radio"]):not(#pw-ignore){ width:22px !important; height:22px !important; flex:0 0 auto !important; }
+  html body #plan label:not(#pw-ignore){ min-height:44px; }
+
+  /* Hero type scales to the phone */
+  html body h1:not(#pw-ignore){ font-size:clamp(26px, 7.2vw, 40px) !important; line-height:1.15; }
+  html body footer:not(#pw-ignore){ gap:8px; }
+}
+
+/* ── 5. ≤420px (360 / 390px phones): 12px gutters, 14px card padding ── */
+@media (max-width: 420px){
+  html body :is(main,[class*="container"],[class*="wrapper"],[class~="wrap"]):not(#pw-ignore):not(.pw-tablewrap){
+    padding-left:12px !important; padding-right:12px !important;
+  }
+  html body :is([class*="card"],[class*="panel"],[class*="pane"],article,fieldset):not(#pw-ignore){
+    padding:14px !important;
+  }
+}
+
+/* ── 6. Short landscape (≤500px tall): compact 4-across nav, one row ── */
+@media (max-height: 500px){
+  html body #mainnav:not(#pw-ignore){
+    display:grid !important;
+    grid-template-columns:repeat(4, minmax(0,1fr)) !important;
+    gap:6px !important; width:100%;
+  }
+  html body #mainnav a:not(#pw-ignore){ font-size:.8rem; padding:6px 4px; min-height:44px; }
+  html body .brand:not(#pw-ignore){ flex-direction:row !important; align-items:center !important; gap:8px; }
+  html body #topbar:not(#pw-ignore){ padding:6px 12px !important; }
+  html body #a11ybar:not(#pw-ignore){ padding:4px 12px 8px !important; }
+}
+
+/* ── 7. Touch devices: X-ray opens on TAP (class toggled by Snippet 2) ── */
+@media (hover: none){
+  html body :is([data-tip],[data-xray],mark[class*="xray"],span[class*="xray"],mark[class*="jargon"],span[class*="jargon"]):not(#pw-ignore){ cursor:pointer; }
+  html body :is([role="tooltip"],[class*="tooltip"],[class~="tip"],[class*="-tip"],[class*="tip-"]):not(#pw-ignore){ max-width:calc(100vw - 24px) !important; }
+  html body .pw-tip-open :is([role="tooltip"],[class*="tooltip"],[class~="tip"],[class*="-tip"],[class*="tip-"],[class*="pop"],[class*="bubble"]):not(#pw-ignore),
+  html body :is([data-tip],[data-xray],[class*="xray"],[class*="jargon"]).pw-tip-open::after{
+    opacity:1 !important; visibility:visible !important; display:block !important; pointer-events:auto !important;
+  }
+}
+/* Keyboard parity: focus opens the same tooltip on any device */
+html body :is([data-tip],[data-xray],[class*="xray"],[class*="jargon"],[class~="xr"]):focus-within :is([role="tooltip"],[class*="tooltip"],[class~="tip"],[class*="-tip"],[class*="tip-"]):not(#pw-ignore),
+html body :is([data-tip],[data-xray]):focus-within::after{
+  opacity:1 !important; visibility:visible !important; display:block !important; pointer-events:auto !important;
+}
+
+/* ── 8. Print safety: patch never clips the printed plan ── */
+@media print{
+  .pw-drawer-toggle, #a11ybar{ display:none !important; }
+  #siteHead{ position:static !important; }
+  body{ padding-top:0 !important; }
+  .pw-tablewrap{ overflow:visible !important; max-width:none !important; }
+  .pw-tablewrap > table{ min-width:0 !important; }
+}
+
+@media (max-width: 640px) {
+  /* 1. Fix "DCB0129-Inspired Safety Principles • PlainWard Med Extractor v1.4" cutoff */
+  .brand {
+    align-items: flex-start !important;
+    max-width: 100% !important;
+  }
+  .brandtxt {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  .brandtxt b,
+  .brandtxt small {
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+    line-height: 1.25 !important;
+  }
+
+  /* 2. Allow status pills ("6 warnings locked • RA 19.5 → 12.8", "RA 17.2 HOVER YELLOW...") to wrap without breaking scroll boxes */
+  main span, main small, main code,
+  section span, section small, section code {
+    white-space: normal !important;
+    word-break: break-word !important;
+    max-width: 100% !important;
+  }
+
+  /* 3. Let the Original Letter & PlainWard Plan boxes expand naturally on mobile instead of clipping or overflowing */
+  main div, section div {
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  main [style*="height"], section [style*="height"],
+  .pane-body, .letter-box, .xray-box, .plan-box, .out-box {
+    height: auto !important;
+    max-height: none !important;
+    overflow-y: visible !important;
+  }
+}
+
+</style>
 </head>
 <body>
 <a class="skip" href="#plan">Skip to my patient plan</a>
@@ -2147,6 +2393,168 @@ function init(){
   setSpeechState("idle");
 }
 init();
+})();
+</script>
+<script>
+/* PlainWard Responsive Rescue Patch v1.0 — runtime companion.
+   Adds ONLY: drawer toggle, --headH sync, table scroll wrappers, tap X-ray.
+   Existing translation / telemetry / speech logic is never touched. */
+(function () {
+  'use strict';
+  if (window.__pwResponsivePatch) return;
+  window.__pwResponsivePatch = true;
+
+  var doc = document, root = doc.documentElement;
+  var head = doc.getElementById('siteHead');
+  var bar  = doc.getElementById('a11ybar');
+  var toggle = null;
+
+  /* ── 1. Audio & Text ▾ drawer (all screen sizes, collapsed by default) ── */
+  function findListen() {
+    if (!bar) return null;
+    var nodes = bar.querySelectorAll('button,[role="button"],a');
+    for (var i = 0; i < nodes.length; i++) {
+      if (/listen|read\s*aloud/i.test(nodes[i].textContent || '')) return nodes[i];
+    }
+    return bar.querySelector('button'); /* graceful fallback */
+  }
+  function setToggleState() {
+    if (!toggle || !bar) return;
+    var open = bar.classList.contains('open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggle.textContent = open ? 'Audio & Text ▴' : 'Audio & Text ▾';
+    toggle.setAttribute('aria-label', open ? 'Hide audio and text controls' : 'Show audio and text controls');
+  }
+  function ensureDrawer() {
+    if (!bar || !bar.isConnected) bar = doc.getElementById('a11ybar');
+    if (!bar) return;
+    var listen = findListen();
+    if (listen) {
+      listen.classList.add('pw-keep');
+      /* If Listen is nested in a group, lift it so it stays visible collapsed.
+         Moving a node preserves its original event listeners. */
+      if (listen.parentElement !== bar) bar.insertBefore(listen, bar.firstChild);
+    }
+    toggle = doc.getElementById('pwDrawerToggle');
+    if (!toggle) {
+      toggle = doc.createElement('button');
+      toggle.type = 'button';
+      toggle.id = 'pwDrawerToggle';
+      toggle.className = 'pw-drawer-toggle';
+      toggle.setAttribute('aria-controls', 'a11ybar');
+      toggle.addEventListener('click', function () {
+        bar.classList.toggle('open');
+        setToggleState();
+        queueSync();
+      });
+      if (listen && listen.nextSibling) bar.insertBefore(toggle, listen.nextSibling);
+      else bar.appendChild(toggle);
+    }
+    setToggleState();
+  }
+  doc.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (bar && bar.classList.contains('open')) {
+      bar.classList.remove('open');
+      setToggleState();
+      if (toggle) toggle.focus();
+      queueSync();
+    }
+    closeTips(null);
+  });
+
+  /* ── 2. Dynamic --headH: accurate while fixed, zero while relative ── */
+  var syncRaf = 0;
+  function syncHead() {
+    if (!head || !head.isConnected) head = doc.getElementById('siteHead');
+    if (!head) return;
+    var fixed = getComputedStyle(head).position === 'fixed';
+    var h = fixed ? Math.ceil(head.getBoundingClientRect().height) : 0;
+    root.style.setProperty('--headH', h + 'px');
+    doc.body.style.paddingTop = fixed ? h + 'px' : '0px';
+  }
+  function queueSync() {
+    if (syncRaf) return;
+    syncRaf = requestAnimationFrame(function () { syncRaf = 0; syncHead(); });
+  }
+  if ('ResizeObserver' in window && head) new ResizeObserver(queueSync).observe(head);
+  window.addEventListener('resize', queueSync, { passive: true });
+  window.addEventListener('orientationchange', queueSync);
+  window.addEventListener('load', queueSync);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', queueSync);
+  var mq = window.matchMedia('(max-width: 640px), (max-height: 500px)');
+  if (mq.addEventListener) mq.addEventListener('change', queueSync);
+  else if (mq.addListener) mq.addListener(queueSync);
+
+  /* ── 3. Wrap EVERY table (incl. JS-generated ones) in a scroll wrapper ── */
+  function wrapTables() {
+    var tables = doc.querySelectorAll('table');
+    for (var i = 0; i < tables.length; i++) {
+      var t = tables[i];
+      if (t.closest('.pw-tablewrap')) { t.classList.add('pw-wrapped'); continue; }
+      if (!t.parentNode) continue;
+      var w = doc.createElement('div');
+      w.className = 'pw-tablewrap';
+      t.parentNode.insertBefore(w, t);
+      w.appendChild(t);
+      t.classList.add('pw-wrapped');
+    }
+  }
+
+  /* ── 4. X-ray tooltips open on TAP (touch) + keyboard focusable chips ── */
+  var TIP_HOST = '[data-tip],[data-xray],mark[class*="xray"],span[class*="xray"],abbr[class*="xray"],' +
+                 'mark[class*="jargon"],span[class*="jargon"],[class*="xray-term"],[class*="jargon-term"],[class~="xr"]';
+  function enhanceChips() {
+    var chips = doc.querySelectorAll(TIP_HOST);
+    for (var i = 0; i < chips.length; i++) {
+      var c = chips[i];
+      if (!c.hasAttribute('tabindex') && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(c.tagName)) {
+        c.setAttribute('tabindex', '0');
+      }
+    }
+  }
+  function closeTips(except) {
+    var open = doc.querySelectorAll('.pw-tip-open');
+    for (var i = 0; i < open.length; i++) if (open[i] !== except) open[i].classList.remove('pw-tip-open');
+  }
+  doc.addEventListener('click', function (e) {
+    var chip = e.target && e.target.closest ? e.target.closest(TIP_HOST) : null;
+    /* Ignore full-width containers that merely carry an xray-ish class */
+    if (chip && chip.getBoundingClientRect().width > window.innerWidth * 0.92) chip = null;
+    closeTips(chip);
+    if (!chip) return;
+    if (window.matchMedia('(hover: none)').matches) {
+      /* Touch: tap shows the definition instead of triggering sentence speech */
+      e.stopPropagation();
+      if (!/^(A|BUTTON)$/.test(chip.tagName)) e.preventDefault();
+      chip.classList.toggle('pw-tip-open');
+    }
+  }, true);
+
+  /* ── 5. Watch for dynamically rendered tables / chips / bar rebuilds ── */
+  var moRaf = 0;
+  var mo = new MutationObserver(function () {
+    if (moRaf) return;
+    moRaf = requestAnimationFrame(function () {
+      moRaf = 0;
+      wrapTables();      /* no-op once wrapped → observer settles, no loops */
+      enhanceChips();
+      ensureDrawer();
+      queueSync();
+    });
+  });
+
+  function init() {
+    head = doc.getElementById('siteHead');
+    bar  = doc.getElementById('a11ybar');
+    ensureDrawer();
+    wrapTables();
+    enhanceChips();
+    syncHead();
+    mo.observe(doc.body, { childList: true, subtree: true });
+  }
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
 </script>
 </body>
